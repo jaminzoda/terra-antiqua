@@ -859,7 +859,7 @@ def polylinesToPolygons(in_layer: QgsVectorLayer, feedback: TaFeedback) -> QgsVe
 
         # checking if the geometry is polyline or multipolyline
         if geometry.wkbType() == WKB_LINESTRING:  # [QGIS4 port]
-            coordinates = geometry.asPolyline()
+            coordinates = [geometry.asPolyline()]
         elif geometry.wkbType() == WKB_MULTILINESTRING:  # [QGIS4 port]
             coordinates = geometry.asMultiPolyline()
         else:
@@ -1422,11 +1422,11 @@ def smoothArrayWithWrapping(input_array: np.ndarray,
     except Exception as e:
         raise e
     if side == "E":
-        output_array = np.delete(smoothed_array, np.s_[
-                                 0:wrapping_size], axis=1)
+        output_array = np.delete(
+            smoothed_array, np.s_[subset_array.shape[1]:], axis=1)
     else:
-        output_array = np.delete(smoothed_array, np.s_[
-                                 wrapping_size*(-1):], axis=1)
+        output_array = np.delete(
+            smoothed_array, np.s_[:wrapping_size], axis=1)
 
     try:
         output_array[mask_array != 1] = subset_array[mask_array != 1]
