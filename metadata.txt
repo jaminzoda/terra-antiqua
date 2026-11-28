@@ -11,7 +11,7 @@ name=Terra Antiqua
 qgisMinimumVersion=3.10
 qgisMaximumVersion=4.99
 description=This plugin creates digital elevation models of paleogeographic maps.
-version=1.1.1
+version=1.1.2
 author=Jovid Aminov, Diego Ruiz
 email=terraantiqua.qgis@gmail.com
 
@@ -24,6 +24,9 @@ repository=https://github.com/jaminzoda/terra-antiqua
 
 # Uncomment the following line and add your changelog:
 Changelog=
+    version 1.1.2
+    - Expanded automated test coverage
+    - Minor bug fixes
      version 1.1.1
     - QGIS 4 (Qt6) compatibility
     - QGIS 4 port carried out with AI assistance; plugin originally designed for QGIS 3
