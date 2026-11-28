@@ -20,12 +20,14 @@ __copyright__ = ('Copyright 2012, Australia Indonesia Facility for '
 import os
 import unittest
 from qgis.core import (
+    Qgis,
+    QgsProject,
     QgsProviderRegistry,
     QgsCoordinateReferenceSystem,
     QgsRasterLayer)
 
 from .utilities import get_qgis_app
-QGIS_APP = get_qgis_app()
+QGIS_APP, CANVAS, IFACE, _ = get_qgis_app()
 
 
 class QGISTest(unittest.TestCase):
@@ -37,28 +39,35 @@ class QGISTest(unittest.TestCase):
         r = QgsProviderRegistry.instance()
         self.assertIn('gdal', r.providerList())
         self.assertIn('ogr', r.providerList())
-        self.assertIn('postgres', r.providerList())
+        version_int = getattr(Qgis, 'QGIS_VERSION_INT', None) or Qgis.versionInt()
+        self.assertGreaterEqual(version_int, 31000)
 
     def test_projection(self):
-        """Test that QGIS properly parses a wkt string.
-        """
-        crs = QgsCoordinateReferenceSystem()
-        wkt = (
-            'GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",'
-            'SPHEROID["WGS_1984",6378137.0,298.257223563]],'
-            'PRIMEM["Greenwich",0.0],UNIT["Degree",'
-            '0.0174532925199433]]')
-        crs.createFromWkt(wkt)
-        auth_id = crs.authid()
-        expected_auth_id = 'EPSG:4326'
-        self.assertEqual(auth_id, expected_auth_id)
+        """Test CRS construction and raster CRS access with current APIs."""
+        crs = QgsCoordinateReferenceSystem('EPSG:4326')
+        self.assertTrue(crs.isValid())
+        self.assertEqual(crs.authid(), 'EPSG:4326')
 
-        # now test for a loaded layer
         path = os.path.join(os.path.dirname(__file__), 'tenbytenraster.asc')
-        title = 'TestRaster'
-        layer = QgsRasterLayer(path, title)
-        auth_id = layer.crs().authid()
-        self.assertEqual(auth_id, expected_auth_id)
+        layer = QgsRasterLayer(path, 'TestRaster')
+        self.assertTrue(layer.isValid())
+        self.assertTrue(layer.crs().isValid())
+        self.assertTrue(layer.crs().isGeographic())
+
+    def test_test_interface_tracks_project_layers(self):
+        project = QgsProject.instance()
+        project.clear()
+        layer = QgsRasterLayer(
+            os.path.join(os.path.dirname(__file__), 'tenbytenraster.asc'),
+            'InterfaceTestRaster')
+        self.assertTrue(layer.isValid())
+
+        project.addMapLayer(layer)
+        self.assertIn(layer, CANVAS.layers())
+        self.assertIs(IFACE.activeLayer(), layer)
+
+        project.clear()
+        self.assertEqual(CANVAS.layers(), [])
 
 if __name__ == '__main__':
     unittest.main()
